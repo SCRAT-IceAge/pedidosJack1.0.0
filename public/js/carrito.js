@@ -1,0 +1,45 @@
+// carrito.js
+async function renderCarrito() {
+  const cont = document.getElementById('carrito-container');
+  if (!cont) return;
+
+  const res = await fetch('/api/carrito');
+  const items = await res.json();
+
+  if (!items || items.length === 0) {
+    cont.innerHTML = '<h2>No hay productos en el carrito</h2>';
+    return;
+  }
+
+  let total = 0;
+  let html = `<table style="width:100%; background:#fff; border-collapse:collapse;">`;
+  html += `<tr style="background:#0077b6; color:#fff;"><th>Imagen</th><th>Producto</th><th>Precio</th><th>Cantidad</th><th>Acción</th></tr>`;
+
+  items.forEach(it => {
+    total += parseFloat(it.precio) * it.cantidad;
+    html += `
+      <tr>
+        <td><img src="${it.imagen}" width="80"></td>
+        <td>${it.nombre}</td>
+        <td>$${it.precio}</td>
+        <td>${it.cantidad}</td>
+        <td><button onclick="eliminar(${it.id})">Eliminar</button></td>
+      </tr>
+    `;
+  });
+
+  html += `</table><div style="text-align:right; margin-top:10px;"><strong>Total: $${total}</strong></div>`;
+  cont.innerHTML = html;
+}
+
+async function eliminar(productoId) {
+  const res = await fetch('/api/carrito/eliminar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ productoId })
+  });
+  const data = await res.json();
+  if (data.ok) renderCarrito();
+}
+
+renderCarrito();
