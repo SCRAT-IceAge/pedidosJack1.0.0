@@ -12,6 +12,7 @@ async function cargarProductos() {
         <img src="${p.imagen}" alt="${p.nombre}" style="width:100%; height:160px; object-fit:cover; border-radius:8px;">
         <h3>${p.nombre}</h3>
         <p>$${p.precio}</p>
+        <p>Stock: ${p.stock}</p>
         <button class="btn-add" data-id="${p.id}">Agregar al carrito</button>
       </div>
     `;
@@ -26,7 +27,14 @@ async function cargarProductos() {
         body: JSON.stringify({ productoId: id })
       });
       const data = await res.json();
-      if (data.ok) alert('Producto agregado al carrito');
+      if (data.ok) 
+        /*{
+        parseInt(prompt(`Ingrese una cantidad a comprar. No debe superar ${p.stock}`))
+      }*/
+
+      
+        
+        alert('Producto agregado al carrito');
       else alert(data.mensaje || 'Error');
     });
   });

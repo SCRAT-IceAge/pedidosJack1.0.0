@@ -1,5 +1,6 @@
 // server.js
 import express from 'express';
+console.log(">>> ESTE ES EL SERVER CORRECTO <<<");
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import session from 'express-session';
@@ -122,7 +123,7 @@ app.post("/api/carrito/agregar", (req, res) => {
                 if (err)
                   return res.status(500).json({ mensaje: "Error agregando al carrito" });
 
-                res.json({ mensaje: "Producto agregado correctamente" });
+                res.json({ mensaje: "Prorrectamente" });
               }
             );
           }
@@ -197,6 +198,54 @@ app.post('/api/carrito/eliminar', (req, res) => {
       if (err) return res.status(500).json({ ok: false });
       res.json({ ok: true });
     });
+  });
+});
+
+//Buscar producto
+
+app.get('/resultados', (req, res) => {
+  const texto = req.query.texto;
+
+  console.log("Texto recibido:", texto);
+
+  const sql = "SELECT * FROM productos WHERE nombre LIKE ?";
+  connection.query(sql, [`%${texto}%`], (err, results) => {
+    if (err) {
+      return res.send("Error en la base de datos: " + err.message);
+    }
+
+    // Genera un HTML simple con la lista de productos
+    let html = `
+      <!DOCTYPE html>
+      <html lang="es">
+      <head>
+        <meta charset="UTF-8">
+        <title>Resultados de búsqueda</title>
+        <link rel="stylesheet" href="/css/style.css">
+      </head>
+      <body>
+        <h2>Resultados de la búsqueda para "${texto}":</h2>
+    `;
+
+    if (results.length === 0) {
+      html += `<p>No se encontraron productos.</p>`;
+    } else {
+      results.forEach(producto => {
+        html += `
+          <div class="producto">
+            <img src="${producto.imagen}" alt="${producto.nombre}">
+            <strong>${producto.nombre}</strong> - $${producto.precio}
+          </div>
+        `;
+      });
+    }
+
+    html += `
+      </body>
+      </html>
+    `;
+
+    res.send(html);
   });
 });
 
