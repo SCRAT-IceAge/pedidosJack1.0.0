@@ -334,3 +334,7 @@ body {
     transform: translateY(0);
   }
 }
+
+#search-btn{
+  border-radius: 20px;
+}

@@ -5,7 +5,7 @@ async function actualizarUsuario() {
   if (!data.ok) return;
 
   document.getElementById('user-name').textContent = 'Hola ' + data.usuario;
-  document.getElementById('user-photo').src = 'perfil_user.png';
+  document.getElementById('user-photo').src = 'img/perfil_user.png';
   document.getElementById('btn-logout').classList.remove('oculto');
 }
 
