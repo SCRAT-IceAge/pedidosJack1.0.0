@@ -7,7 +7,7 @@ export const connection = mysql.createConnection({
   host: 'localhost',
   user: 'manu',
   password: '1234',
-  database: 'yack3_db'
+  database: 'yack4_db'
 });
 
 connection.connect((err) => {

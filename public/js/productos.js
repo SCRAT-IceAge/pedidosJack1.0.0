@@ -24,7 +24,7 @@ async function cargarProductos() {
       const res = await fetch('/api/carrito/agregar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productoId: id })
+        body: JSON.stringify({ productoId: id , cantidad:1 })
       });
       const data = await res.json();
       if (data.ok) 

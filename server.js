@@ -65,7 +65,7 @@ app.get('/api/usuarioActual', (req, res) => {
   if (!req.session.usuarioId) return res.json({ ok: false });
   res.json({ ok: true, usuario: req.session.usuario });
 });
-
+/*
 // ===============================
 // CARRITO - AGREGAR PRODUCTO
 // ===============================
@@ -115,13 +115,14 @@ app.post("/api/carrito/agregar", (req, res) => {
           }
 
           // 3. Función para agregar el producto al carrito
+// 3. Función para agregar el producto al carrito
           function agregarProducto(carritoId) {
             connection.query(
               "INSERT INTO carrito_items (carrito_id, producto_id, cantidad) VALUES (?, ?, ?)",
               [carritoId, productoId, cantidad],
               (err) => {
                 if (err)
-                  return res.status(500).json({ mensaje: "Error agregando al carrito" });
+                  return res.status(500).json({ mensaje: "Erfdgdfgsdfgdfsdfsdndo al carrito" });
 
                 res.json({ mensaje: "Prorrectamente" });
               }
@@ -132,7 +133,7 @@ app.post("/api/carrito/agregar", (req, res) => {
     }
   );
 });
-
+*/
 // Obtener productos
 app.get('/api/productos', (req, res) => {
   connection.query('SELECT * FROM productos', (err, results) => {
@@ -159,28 +160,39 @@ app.post('/api/carrito/agregar', (req, res) => {
         return res.json({ ok: true });
       }
 
-      connection.query('INSERT INTO carrito_items (carrito_id, producto_id) VALUES (?, ?)', [carritoId, productoId], (err) => {
-        if (err) return res.status(500).json({ ok: false });
-        res.json({ ok: true });
-      });
+      connection.query(
+  'INSERT INTO carrito_items (carrito_id, producto_id, cantidad) VALUES (?, ?, 1)',
+  [carritoId, productoId],
+  (err) => {
+    if (err) return res.status(500).json({ ok: false });
+    res.json({ ok: true });
     });
   });
 });
+});
 
-// Obtener carrito
+// Obtener carrito (modo agrupado)
 app.get('/api/carrito', (req, res) => {
   const usuarioId = req.session.usuarioId;
   if (!usuarioId) return res.json([]);
 
   connection.query(
-    `SELECT productos.id, productos.nombre, productos.precio, productos.imagen, carrito_items.cantidad
+    `SELECT 
+        productos.id,
+        productos.nombre,
+        productos.precio,
+        productos.imagen,
+        productos.stock,
+        SUM(carrito_items.cantidad) AS cantidad
      FROM carrito
      JOIN carrito_items ON carrito.id = carrito_items.carrito_id
      JOIN productos ON productos.id = carrito_items.producto_id
-     WHERE carrito.usuario_id = ?`,
+     WHERE carrito.usuario_id = ?
+     GROUP BY productos.id, productos.nombre, productos.precio, productos.imagen`,
     [usuarioId],
     (err, results) => {
       if (err) return res.status(500).json([]);
+      console.log("resultados QUERRY:" + results);
       res.json(results);
     }
   );
@@ -200,6 +212,50 @@ app.post('/api/carrito/eliminar', (req, res) => {
     });
   });
 });
+
+app.post('/api/carrito/aumentar', (req, res) => {
+  const usuarioId = req.session.usuarioId;
+  const { productoId } = req.body;
+
+  if (!usuarioId)
+    return res.json({ ok: false, mensaje: 'Debes iniciar sesión' });
+
+  // Aumentar +1 la cantidad del ítem existente
+  const sql = `
+    UPDATE carrito_items
+    SET cantidad = cantidad + 1
+    WHERE carrito_id = (SELECT id FROM carrito WHERE usuario_id = ?)
+      AND producto_id = ?
+  `;
+
+  connection.query(sql, [usuarioId, productoId], (err) => {
+    if (err) return res.status(500).json({ ok: false });
+    res.json({ ok: true });
+  });
+});
+
+app.post('/api/carrito/reducir', (req, res) => {
+  const usuarioId = req.session.usuarioId;
+  const { productoId } = req.body;
+
+  if (!usuarioId)
+    return res.json({ ok: false, mensaje: 'Debes iniciar sesión' });
+
+  // Reducir cantidad sin permitir negativos
+  const sql = `
+    UPDATE carrito_items
+    SET cantidad = cantidad - 1
+    WHERE carrito_id = (SELECT id FROM carrito WHERE usuario_id = ?)
+      AND producto_id = ?
+      AND cantidad > 1
+  `;
+
+  connection.query(sql, [usuarioId, productoId], (err) => {
+    if (err) return res.status(500).json({ ok: false });
+    res.json({ ok: true });
+  });
+});
+
 
 //Buscar producto
 
@@ -256,3 +312,17 @@ app.get('/api/logout', (req, res) => {
 
 const PORT = 3060;
 app.listen(PORT, () => console.log(`Servidor en http://localhost:${PORT}`));
+
+
+
+/*
+
+CREATE TABLE `carrito_items` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `carrito_id` int(11) DEFAULT NULL,
+  `producto_id` int(11) DEFAULT NULL,
+  `cantidad` int(11) DEFAULT 1,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `carrito_id` (`carrito_id`,`producto_id`)
+) ENGINE=InnoDB AUTO_INCREMENT=97 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci
+*/
